@@ -704,8 +704,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 1912780657}
-  minX: -0.3
-  maxX: 6.2
+  minX: -0.4
+  maxX: 6.35
   minY: 0
   maxY: 0
 --- !u!114 &849632533

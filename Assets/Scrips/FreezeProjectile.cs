@@ -6,7 +6,6 @@ public class FreezeProjectile : MonoBehaviour
     {
         // Check if the object we hit has the ClickFreeze script
         ClickFreeze block = collision.GetComponent<ClickFreeze>();
-
         if (block != null) 
         {
             // Freeze the block!
@@ -14,10 +13,14 @@ public class FreezeProjectile : MonoBehaviour
 
             // Destroy the projectile after hitting the block
             Destroy(gameObject);
+            return; // Exit early so it doesn't try to run checks below
         }
 
-        // Optional: Destroy projectile if it hits a wall/ground layer
-        // if (collision.gameObject.layer == LayerMask.NameToLayer("Ground")) { Destroy(gameObject); }
+        // Destroy projectile if it hits the floor layer
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Floor")) 
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void Start() 
