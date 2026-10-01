@@ -4,40 +4,64 @@ using UnityEngine;
 
 public class LevelSpawnManager : MonoBehaviour
 {
-    [Header("Spawn Points")]
-    public Transform defaultStartPoint; // The level's regular start position
-    public Transform backDoorPoint;     // The door position where the player enters from a LATER level
+    [System.Serializable]
+    public struct SpawnPointData
+    {
+        [Tooltip("Match this EXACTLY with the spawnPointID string set on the LevelUnlock door script.")]
+        public string spawnPointID;
+        public Transform spawnLocation;
+    }
 
-    // CHANGED TO START: Lets LevelSave finish loading old states in Awake first!
+    [Header("Dynamic Spawn Configurations")]
+    [Tooltip("List all the possible doors/spawn points for this level here.")]
+    public List<SpawnPointData> spawnPoints;
+
+    [Tooltip("Fall back to this transform if the saved door ID cannot be found.")]
+    public Transform defaultStartPoint;
+
     void Start()
     {
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player == null) return;
 
-        // Check PlayerPrefs to see which door the player just exited
-        string spawnTarget = PlayerPrefs.GetString("LastSpawnPoint", "Default");
+        // Check PlayerPrefs to see which door ID the player just exited from
+        string savedSpawnTarget = PlayerPrefs.GetString("LastSpawnPoint", "Default");
+        Transform targetTransform = null;
 
-        if (spawnTarget == "BackDoor" && backDoorPoint != null)
+        // Look through our list to find the matching spawn point ID
+        foreach (SpawnPointData point in spawnPoints)
         {
-            player.transform.position = backDoorPoint.position;
-            
+            if (point.spawnPointID == savedSpawnTarget)
+            {
+                targetTransform = point.spawnLocation;
+                break;
+            }
+        }
+
+        // Fallback option if the specific door ID isn't found or matched
+        if (targetTransform == null)
+        {
+            targetTransform = defaultStartPoint;
+        }
+
+        // Apply positioning to the player if we found a valid transform destination
+        if (targetTransform != null)
+        {
+            player.transform.position = targetTransform.position;
+
             // Sync up the Rigidbody2D position directly if physics interpolation is on
             Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
             if (rb != null)
             {
-                rb.position = backDoorPoint.position;
+                rb.position = targetTransform.position;
                 rb.velocity = Vector2.zero;
             }
-        }
-        else if (defaultStartPoint != null)
-        {
-            player.transform.position = defaultStartPoint.position;
-            
-            Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
-            if (rb != null)
+
+            // NEW: Update the Damage checkpoint so the player doesn't teleport to an old checkpoint upon taking damage
+            Damage damageScript = player.GetComponent<Damage>();
+            if (damageScript != null)
             {
-                rb.position = defaultStartPoint.position;
-                rb.velocity = Vector2.zero;
+                damageScript.UpdateCheckpoint(targetTransform.position);
             }
         }
 

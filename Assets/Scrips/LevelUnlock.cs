@@ -8,8 +8,12 @@ public class LevelUnlock : MonoBehaviour
     public string sceneToLoad;
 
     [Header("Spawn Direction")]
-    [Tooltip("Set to 'BackDoor' if this door leads back to a previous level. Set to 'Default' if going forward.")]
+    [Tooltip("Match this EXACTLY with one of the IDs configured in the next level's LevelSpawnManager list (e.g., 'Default', 'BackDoor', 'SecretDoor').")]
     public string spawnPointID = "Default";
+
+    [Header("Progression Settings")]
+    [Tooltip("Uncheck this if the door goes backwards or to a secret side room, so it doesn't accidentally skip levels in the main save.")]
+    public bool advancesMainStoryLevel = true;
 
     private bool playerIsNear = false;
 
@@ -50,18 +54,24 @@ public class LevelUnlock : MonoBehaviour
         }
 
         // 3. Keep main progression index tracking intact
-        int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
-        PlayerPrefs.SetInt("SavedLevel", nextSceneIndex);
+        if (advancesMainStoryLevel)
+        {
+            int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
+            PlayerPrefs.SetInt("SavedLevel", nextSceneIndex);
+        }
+        
         PlayerPrefs.Save();
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player")) playerIsNear = true;
+        if (other.CompareTag("Player"))
+            playerIsNear = true;
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("Player")) playerIsNear = false;
+        if (other.CompareTag("Player"))
+            playerIsNear = false;
     }
 }

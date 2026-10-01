@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine;
 using TMPro;
 
-public class BlockPickup : MonoBehaviour 
+public class BlockPickup : MonoBehaviour
 {
     [Header("Abilities")]
     public bool hasAbility = false;
@@ -28,35 +28,46 @@ public class BlockPickup : MonoBehaviour
     [Header("UI")]
     public TextMeshProUGUI statusText;
 
-    void Update() 
+    // NEW: Load saved abilities immediately when the level/player initializes
+    void Start()
+    {
+        // If the PlayerPrefs key equals 1, the player has unlocked it. Otherwise, default to false.
+        hasAbility = PlayerPrefs.GetInt("Unlocked_Ability1", 0) == 1;
+        hasAbility2 = PlayerPrefs.GetInt("Unlocked_Ability2", 0) == 1;
+        hasAbility3 = PlayerPrefs.GetInt("Unlocked_Ability3", 0) == 1;
+
+        Debug.Log($"Abilities Loaded Successfully -> Ability1: {hasAbility}, Ability2: {hasAbility2}, Ability3: {hasAbility3}");
+    }
+
+    void Update()
     {
         // Ability 1: Pickup block with 'E'
-        if (Input.GetKeyDown(KeyCode.E) && !isHolding && hasAbility) 
+        if (Input.GetKeyDown(KeyCode.E) && !isHolding && hasAbility)
         {
             TryPickupBlock();
         }
 
         // Ability 2: Shoot projectile with Left Mouse Click (Checks ability AND cooldown)
-        if (Input.GetMouseButtonDown(0)) 
+        if (Input.GetMouseButtonDown(0))
         {
-            if (hasAbility2) 
+            if (hasAbility2)
             {
                 if (Time.time >= nextFireTime)
                 {
                     ShootProjectile();
                 }
-            } 
-            else 
+            }
+            else
             {
                 Debug.Log("You don't have the Mouse-Click shooting ability yet!");
             }
         }
     }
 
-    void ShootProjectile() 
+    void ShootProjectile()
     {
         // Safety check to ensure things are assigned in the inspector
-        if (projectilePrefab == null || spawnPoint == null) 
+        if (projectilePrefab == null || spawnPoint == null)
         {
             Debug.LogWarning("Please assign the Projectile Prefab and Spawn Point in the Inspector!");
             return;
@@ -69,7 +80,7 @@ public class BlockPickup : MonoBehaviour
         Vector3 mouseWorldPosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         
         // Ensure the Z coordinate matches the game plane (0 for 2D) so it doesn't aim into the background
-        mouseWorldPosition.z = 0f; 
+        mouseWorldPosition.z = 0f;
 
         // 2. Calculate the direction vector from the spawn point to the mouse position
         Vector2 shootDirection = ((Vector2)mouseWorldPosition - (Vector2)spawnPoint.position).normalized;
@@ -83,13 +94,13 @@ public class BlockPickup : MonoBehaviour
 
         // 5. Push it forward using the exact direction vector
         Rigidbody2D projRb = projectile.GetComponent<Rigidbody2D>();
-        if (projRb != null) 
+        if (projRb != null)
         {
             projRb.velocity = shootDirection * projectileSpeed;
         }
     }
 
-    void TryPickupBlock() 
+    void TryPickupBlock()
     {
         float offset = 0.5f;
 
@@ -104,28 +115,28 @@ public class BlockPickup : MonoBehaviour
         Debug.DrawRay(leftStart, Vector2.left * interactionDistance, Color.blue, 1f);
 
         // 3. Check Right Side first
-        if (hitRight.collider != null && hitRight.collider.CompareTag("Block")) 
+        if (hitRight.collider != null && hitRight.collider.CompareTag("Block"))
         {
             Pickup(hitRight.collider.gameObject);
         }
         // 4. Then check Left Side
-        else if (hitLeft.collider != null && hitLeft.collider.CompareTag("Block")) 
+        else if (hitLeft.collider != null && hitLeft.collider.CompareTag("Block"))
         {
             Pickup(hitLeft.collider.gameObject);
         }
     }
 
-    void Pickup(GameObject block) 
+    void Pickup(GameObject block)
     {
         heldBlock = block;
         blockRigidbody = heldBlock.GetComponent<Rigidbody2D>();
-        if (blockRigidbody != null) 
+        if (blockRigidbody != null)
         {
             StartCoroutine(PickupAndFreeze());
         }
     }
 
-    IEnumerator PickupAndFreeze() 
+    IEnumerator PickupAndFreeze()
     {
         isHolding = true;
         heldBlock.transform.position = holdPosition.position;
@@ -135,7 +146,7 @@ public class BlockPickup : MonoBehaviour
 
         yield return new WaitForSeconds(5f);
 
-        if (heldBlock != null) 
+        if (heldBlock != null)
         {
             blockRigidbody.constraints = RigidbodyConstraints2D.None;
             blockRigidbody.gravityScale = 10;

@@ -7,7 +7,8 @@ public class Damage : MonoBehaviour
 {
     public static int hearts = 3;
 
-    private Vector3 startPosition;
+    // This will now dynamically track the last safe floor stepped on
+    private Vector3 startPosition; 
     private Rigidbody2D rb;
     private LevelSave levelSave;
 
@@ -16,7 +17,7 @@ public class Damage : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         levelSave = GetComponent<LevelSave>();
 
-        // Start a delayed routine to capture position after LevelSpawnManager works
+        // Start a delayed routine to capture initial position after LevelSpawnManager works
         StartCoroutine(CaptureSpawnPointRoutine());
 
         // Check if the name DOES NOT have ".5" to reset hearts to full
@@ -39,12 +40,39 @@ public class Damage : MonoBehaviour
         startPosition = transform.position;
     }
 
+    //  Allows LevelSpawnManager to update the checkpoint instantly upon changing scenes
+    public void UpdateCheckpoint(Vector3 newCheckpointPosition)
+    {
+        startPosition = newCheckpointPosition;
+        Debug.Log("Safe checkpoint updated via LevelSpawnManager to: " + newCheckpointPosition);
+    }
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         // Check if the object we touched has the "Obstacle" tag
         if (collision.CompareTag("Obstacle"))
         {
             TakeDamage();
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        // Only evaluate if the object is tagged as Floor
+        if (collision.gameObject.CompareTag("Floor"))
+        {
+            // Loop through all points of physical contact between the player and the floor
+            foreach (ContactPoint2D contact in collision.contacts)
+            {
+                // A normal.y of 1 means the surface points straight up (flat ground).
+                // Checking for > 0.7f allows for sloped surfaces but safely ignores side walls (y ≈ 0).
+                if (contact.normal.y > 0.7f)
+                {
+                    // Update the respawn position since the player is landing on top
+                    startPosition = transform.position;
+                    break; // Exit loop early once a valid top-surface contact is confirmed
+                }
+            }
         }
     }
 
@@ -66,11 +94,10 @@ public class Damage : MonoBehaviour
             {
                 string currentSceneName = SceneManager.GetActiveScene().name;
                 string playerFullID = currentSceneName + "_" + levelSave.uniqueID;
-
                 PlayerPrefs.DeleteKey(playerFullID + "_PosX");
                 PlayerPrefs.DeleteKey(playerFullID + "_PosY");
                 PlayerPrefs.DeleteKey(playerFullID + "_Active");
-                
+
                 // Clear level layout initialization so items reset upon complete death
                 PlayerPrefs.DeleteKey("LevelInitialized_" + currentSceneName);
                 PlayerPrefs.Save();
@@ -79,7 +106,6 @@ public class Damage : MonoBehaviour
             // 2. Reset hearts for the upcoming reload
             hearts = 3;
             string currentScene = SceneManager.GetActiveScene().name;
-
             if (currentScene.Contains(".5"))
             {
                 // Go back to the preceding solid level index
@@ -93,7 +119,7 @@ public class Damage : MonoBehaviour
         }
         else
         {
-            // Teleport back to safe starting zone
+            // Teleport back to the last recorded floor position
             transform.position = startPosition;
 
             if (rb != null)
