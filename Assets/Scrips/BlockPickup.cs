@@ -14,9 +14,6 @@ public class BlockPickup : MonoBehaviour
     [Header("Ability 1: Pickup Settings")]
     public Transform holdPosition;
     public float interactionDistance = 2f;
-    private GameObject heldBlock;
-    private Rigidbody2D blockRigidbody;
-    private bool isHolding = false;
 
     [Header("Ability 2: Projectile Settings")]
     public GameObject projectilePrefab;
@@ -28,21 +25,19 @@ public class BlockPickup : MonoBehaviour
     [Header("UI")]
     public TextMeshProUGUI statusText;
 
-    // NEW: Load saved abilities immediately when the level/player initializes
     void Start()
     {
         // If the PlayerPrefs key equals 1, the player has unlocked it. Otherwise, default to false.
         hasAbility = PlayerPrefs.GetInt("Unlocked_Ability1", 0) == 1;
         hasAbility2 = PlayerPrefs.GetInt("Unlocked_Ability2", 0) == 1;
         hasAbility3 = PlayerPrefs.GetInt("Unlocked_Ability3", 0) == 1;
-
         Debug.Log($"Abilities Loaded Successfully -> Ability1: {hasAbility}, Ability2: {hasAbility2}, Ability3: {hasAbility3}");
     }
 
     void Update()
     {
-        // Ability 1: Pickup block with 'E'
-        if (Input.GetKeyDown(KeyCode.E) && !isHolding && hasAbility)
+        // FIXED: Removed '!isHolding' check so you can trigger multiple pickups!
+        if (Input.GetKeyDown(KeyCode.E) && hasAbility)
         {
             TryPickupBlock();
         }
@@ -66,33 +61,21 @@ public class BlockPickup : MonoBehaviour
 
     void ShootProjectile()
     {
-        // Safety check to ensure things are assigned in the inspector
         if (projectilePrefab == null || spawnPoint == null)
         {
             Debug.LogWarning("Please assign the Projectile Prefab and Spawn Point in the Inspector!");
             return;
         }
 
-        // Set the timestamp for when the player can next shoot (Current Time + 0.3 seconds)
         nextFireTime = Time.time + fireRate;
-
-        // 1. Get the mouse position in pixel coordinates and convert it to World coordinates
         Vector3 mouseWorldPosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        
-        // Ensure the Z coordinate matches the game plane (0 for 2D) so it doesn't aim into the background
         mouseWorldPosition.z = 0f;
 
-        // 2. Calculate the direction vector from the spawn point to the mouse position
         Vector2 shootDirection = ((Vector2)mouseWorldPosition - (Vector2)spawnPoint.position).normalized;
-
-        // 3. Calculate the angle so the bullet visually rotates to face where it's flying
         float angle = Mathf.Atan2(shootDirection.y, shootDirection.x) * Mathf.Rad2Deg;
         Quaternion bulletRotation = Quaternion.Euler(new Vector3(0, 0, angle));
 
-        // 4. Spawn the projectile with the correct position and calculated rotation
         GameObject projectile = Instantiate(projectilePrefab, spawnPoint.position, bulletRotation);
-
-        // 5. Push it forward using the exact direction vector
         Rigidbody2D projRb = projectile.GetComponent<Rigidbody2D>();
         if (projRb != null)
         {
@@ -117,41 +100,46 @@ public class BlockPickup : MonoBehaviour
         // 3. Check Right Side first
         if (hitRight.collider != null && hitRight.collider.CompareTag("Block"))
         {
-            Pickup(hitRight.collider.gameObject);
+            Rigidbody2D rb = hitRight.collider.GetComponent<Rigidbody2D>();
+            // FIXED: Only pick up if gravityScale != 0 (meaning it's not already frozen/floating)
+            if (rb != null && rb.gravityScale != 0)
+            {
+                Pickup(hitRight.collider.gameObject, rb);
+            }
         }
         // 4. Then check Left Side
         else if (hitLeft.collider != null && hitLeft.collider.CompareTag("Block"))
         {
-            Pickup(hitLeft.collider.gameObject);
+            Rigidbody2D rb = hitLeft.collider.GetComponent<Rigidbody2D>();
+            // FIXED: Only pick up if gravityScale != 0 (meaning it's not already frozen/floating)
+            if (rb != null && rb.gravityScale != 0)
+            {
+                Pickup(hitLeft.collider.gameObject, rb);
+            }
         }
     }
 
-    void Pickup(GameObject block)
+    // FIXED: Now takes the specific block and its Rigidbody directly as arguments
+    void Pickup(GameObject block, Rigidbody2D blockRb)
     {
-        heldBlock = block;
-        blockRigidbody = heldBlock.GetComponent<Rigidbody2D>();
-        if (blockRigidbody != null)
-        {
-            StartCoroutine(PickupAndFreeze());
-        }
+        StartCoroutine(PickupAndFreezeRoutine(block, blockRb));
     }
 
-    IEnumerator PickupAndFreeze()
+    // FIXED: The variables are localized so each block handles its own 5-second countdown safely
+    IEnumerator PickupAndFreezeRoutine(GameObject targetBlock, Rigidbody2D targetRb)
     {
-        isHolding = true;
-        heldBlock.transform.position = holdPosition.position;
-        blockRigidbody.simulated = true;
-        blockRigidbody.gravityScale = 0;
-        blockRigidbody.constraints = RigidbodyConstraints2D.FreezeAll;
+        targetBlock.transform.position = holdPosition.position;
+        targetRb.simulated = true;
+        targetRb.gravityScale = 0; // Wiping gravity lets other rays know this block is busy
+        targetRb.constraints = RigidbodyConstraints2D.FreezeAll;
 
         yield return new WaitForSeconds(5f);
 
-        if (heldBlock != null)
+        // Check if the block wasn't destroyed or dropped down a pit during those 5 seconds
+        if (targetBlock != null && targetRb != null)
         {
-            blockRigidbody.constraints = RigidbodyConstraints2D.None;
-            blockRigidbody.gravityScale = 10;
+            targetRb.constraints = RigidbodyConstraints2D.None;
+            targetRb.gravityScale = 10;
         }
-        isHolding = false;
-        heldBlock = null;
     }
 }
