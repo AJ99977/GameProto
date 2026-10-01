@@ -13,7 +13,7 @@ public class LevelSave : MonoBehaviour
         return sceneName + "_" + uniqueID;
     }
 
-    // CHANGED TO AWAKE: Loads data before any Spawner script can capture positions
+    //  Loads data before any Spawner script can capture positions
     void Awake()
     {
         string sceneName = SceneManager.GetActiveScene().name;

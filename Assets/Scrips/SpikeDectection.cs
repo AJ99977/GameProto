@@ -5,7 +5,7 @@ using UnityEngine;
 public class SpikeDetection : MonoBehaviour 
 {
     [Header("Detection Settings")]
-	 [SerializeField] private float Gravity = 1.0f;
+	 [SerializeField] private float Gravity = 1.0f;       // Allows the user to set how strong each spikes drop is
     [SerializeField] private float detectionWidth = 1.0f; // How wide the detection beam is left-to-right
     [SerializeField] private float detectionRange = 10f;  // How far down the spike can "see"
     [SerializeField] private LayerMask playerLayer;       // Set this to your Player's physics layer
