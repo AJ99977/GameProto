@@ -194,37 +194,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1622649869774035218, guid: 968f7b385e2dcd94a8e361923c93edbb, type: 3}
   m_PrefabInstance: {fileID: 1486281158}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &131955834
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 131955835}
-  m_Layer: 0
-  m_Name: HoldPosition
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &131955835
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 131955834}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1385895452}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &219551505
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -385,6 +354,10 @@ PrefabInstance:
       propertyPath: rb
       value: 
       objectReference: {fileID: 353179282}
+    - target: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+      propertyPath: hasAbility
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2254431142130503811, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
       propertyPath: m_Material
       value: 
@@ -449,17 +422,10 @@ PrefabInstance:
       propertyPath: m_Color.a
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 5088256244768980266, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 131955835}
+    m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6864415318271621750, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1385895447}
     - targetCorrespondingSourceObject: {fileID: 6864415318271621750, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1385895453}
@@ -1315,33 +1281,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 6864415318271621750, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
   m_PrefabInstance: {fileID: 353179281}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1385895447
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1385895446}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e41710591e80e0e4fa0df9f9ebd374a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  hasAbility: 0
-  hasAbility2: 0
-  hasAbility3: 0
-  holdPosition: {fileID: 131955835}
-  interactionDistance: 2
-  projectilePrefab: {fileID: 0}
-  spawnPoint: {fileID: 0}
-  projectileSpeed: 10
-  fireRate: 0.3
-  statusText: {fileID: 1058872418}
---- !u!4 &1385895452 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5088256244768980266, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
-  m_PrefabInstance: {fileID: 353179281}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1385895453
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1355,7 +1294,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   statusText: {fileID: 1058872418}
-  playerPickupScript: {fileID: 1385895447}
+  playerPickupScript: {fileID: 0}
 --- !u!1001 &1486281158
 PrefabInstance:
   m_ObjectHideFlags: 0

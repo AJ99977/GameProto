@@ -1220,6 +1220,14 @@ PrefabInstance:
       propertyPath: hasAbility
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+      propertyPath: spawnPoint
+      value: 
+      objectReference: {fileID: 1650911582}
+    - target: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+      propertyPath: holdPosition
+      value: 
+      objectReference: {fileID: 1650911583}
     - target: {fileID: 5088256244768980266, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
       propertyPath: m_LocalPosition.x
       value: -9.4
@@ -1280,6 +1288,16 @@ Rigidbody2D:
 --- !u!4 &1650911581 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5088256244768980266, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+  m_PrefabInstance: {fileID: 1650911579}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1650911582 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8631540552893412392, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+  m_PrefabInstance: {fileID: 1650911579}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1650911583 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5400689962415421687, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
   m_PrefabInstance: {fileID: 1650911579}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1886148311

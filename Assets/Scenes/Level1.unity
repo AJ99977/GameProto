@@ -1475,13 +1475,21 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+      propertyPath: spawnPoint
+      value: 
+      objectReference: {fileID: 3545859892099597573}
+    - target: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
       propertyPath: statusText
       value: 
       objectReference: {fileID: 1010658357}
     - target: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
       propertyPath: hasAbility2
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+      propertyPath: holdPosition
+      value: 
+      objectReference: {fileID: 3545859892099597574}
     - target: {fileID: 2254431142130503811, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
       propertyPath: m_Material
       value: 
@@ -1546,6 +1554,16 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1887017375}
   m_SourcePrefab: {fileID: 100100000, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+--- !u!4 &3545859892099597573 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8631540552893412392, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+  m_PrefabInstance: {fileID: 3545859892099597572}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3545859892099597574 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5400689962415421687, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+  m_PrefabInstance: {fileID: 3545859892099597572}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4289114859760618460
 PrefabInstance:
   m_ObjectHideFlags: 0

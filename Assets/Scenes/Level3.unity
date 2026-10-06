@@ -122,37 +122,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &8416355
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8416356}
-  m_Layer: 7
-  m_Name: GameObject
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8416356
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8416355}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 386747350}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &32080095
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -779,20 +748,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 5088256244768980266, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8416356}
-    - targetCorrespondingSourceObject: {fileID: 5088256244768980266, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1300591561}
+    m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6864415318271621750, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 386747358}
     - targetCorrespondingSourceObject: {fileID: 6864415318271621750, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 386747352}
@@ -820,34 +779,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   statusText: {fileID: 1758224680}
-  playerPickupScript: {fileID: 386747358}
+  playerPickupScript: {fileID: 0}
 --- !u!50 &386747353 stripped
 Rigidbody2D:
   m_CorrespondingSourceObject: {fileID: 4515020715688346712, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
   m_PrefabInstance: {fileID: 386747349}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &386747358
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 386747351}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e41710591e80e0e4fa0df9f9ebd374a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  hasAbility: 1
-  hasAbility2: 0
-  hasAbility3: 0
-  holdPosition: {fileID: 8416356}
-  interactionDistance: 2
-  projectilePrefab: {fileID: 4270922723640144723, guid: c3dfda7c80e3d834496ef4351ca45acc, type: 3}
-  spawnPoint: {fileID: 1300591561}
-  projectileSpeed: 10
-  fireRate: 0.5
-  statusText: {fileID: 1758224680}
 --- !u!1001 &394192839
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1610,37 +1547,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1622649869774035218, guid: 968f7b385e2dcd94a8e361923c93edbb, type: 3}
   m_PrefabInstance: {fileID: 1297238625}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1300591560
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1300591561}
-  m_Layer: 7
-  m_Name: Bulletbox
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1300591561
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1300591560}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.1, y: 0.1, z: 0}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 386747350}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1438907111
 PrefabInstance:
   m_ObjectHideFlags: 0
