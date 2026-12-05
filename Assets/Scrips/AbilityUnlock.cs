@@ -36,6 +36,13 @@ public class AbilityUnlock : MonoBehaviour
                     PlayerPrefs.SetInt("Unlocked_Ability3", 1); // Save to disk
                     Debug.Log("Ability 3 Unlocked and Saved!");
                 }
+				
+				 else if (sceneName == "Level5")
+                {
+                    playerScript.hasAbility4 = true;
+                    PlayerPrefs.SetInt("Unlocked_Ability4", 1); // Save to disk
+                    Debug.Log("Ability 4 Unlocked and Saved!");
+                }
             }
 
             // Make it disappear and save the state!

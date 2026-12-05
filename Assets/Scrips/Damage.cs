@@ -5,10 +5,10 @@ using UnityEngine.SceneManagement;
 
 public class Damage : MonoBehaviour
 {
-    public static int hearts = 3;
+    public static int hearts = 3; 
 
     // This will now dynamically track the last safe floor stepped on
-    private Vector3 startPosition; 
+    private Vector3 startPosition;
     private Rigidbody2D rb;
     private LevelSave levelSave;
 
@@ -40,7 +40,7 @@ public class Damage : MonoBehaviour
         startPosition = transform.position;
     }
 
-    //  Allows LevelSpawnManager to update the checkpoint instantly upon changing scenes
+    // Allows LevelSpawnManager to update the checkpoint instantly upon changing scenes
     public void UpdateCheckpoint(Vector3 newCheckpointPosition)
     {
         startPosition = newCheckpointPosition;
@@ -52,7 +52,7 @@ public class Damage : MonoBehaviour
         // Check if the object we touched has the "Obstacle" tag
         if (collision.CompareTag("Obstacle"))
         {
-            TakeDamage();
+            TakeDamage(); // Default to 1 damage from environmental hazards
         }
     }
 
@@ -76,10 +76,23 @@ public class Damage : MonoBehaviour
         }
     }
 
-    void TakeDamage()
+    // OVERLOAD: Allows external scripts (like EnemyAI) to pass a custom damage value
+    public void TakeDamage(int damageAmount)
+    {
+        hearts -= damageAmount;
+        ProcessDamageOutcome();
+    }
+
+    // Original method signature so obstacles and older code references don't break
+    public void TakeDamage()
     {
         hearts--;
+        ProcessDamageOutcome();
+    }
 
+    // Isolated health evaluation logic to keep code clean and maintainable
+    private void ProcessDamageOutcome()
+    {
         // Find the UI script and tell it to update visually right away
         Health healthUI = Object.FindFirstObjectByType<Health>();
         if (healthUI != null)
@@ -121,7 +134,6 @@ public class Damage : MonoBehaviour
         {
             // Teleport back to the last recorded floor position
             transform.position = startPosition;
-
             if (rb != null)
             {
                 rb.velocity = Vector2.zero;

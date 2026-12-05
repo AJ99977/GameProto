@@ -692,6 +692,10 @@ PrefabInstance:
       propertyPath: rb
       value: 
       objectReference: {fileID: 386747353}
+    - target: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+      propertyPath: statusText
+      value: 
+      objectReference: {fileID: 1758224680}
     - target: {fileID: 2254431142130503811, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
       propertyPath: m_Material
       value: 
@@ -779,12 +783,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   statusText: {fileID: 1758224680}
-  playerPickupScript: {fileID: 0}
+  playerPickupScript: {fileID: 386747354}
 --- !u!50 &386747353 stripped
 Rigidbody2D:
   m_CorrespondingSourceObject: {fileID: 4515020715688346712, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
   m_PrefabInstance: {fileID: 386747349}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &386747354 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1842976966131865163, guid: 39c99ca6f1e60484d8e4c5354cff7bdb, type: 3}
+  m_PrefabInstance: {fileID: 386747349}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386747351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e41710591e80e0e4fa0df9f9ebd374a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &394192839
 PrefabInstance:
   m_ObjectHideFlags: 0
