@@ -203,20 +203,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2d37fe4fcfd40f409aab212c4892191, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  patrolSpeed: 2
-  chaseSpeed: 3
+  patrolSpeed: 1
+  chaseSpeed: 2
   jumpForce: 7
   minJumpInterval: 1.5
   maxJumpInterval: 3.5
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 0
-  groundCheckDistance: 0.6
   player: {fileID: 0}
   targetDetectionRange: 3
   obstacleLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 3072
   contactDamage: 1
   headBounceForce: 6
   currentState: 0

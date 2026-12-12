@@ -24,10 +24,13 @@ public class EnemyAI : MonoBehaviour
     private bool isPickedUp = false;
     private float directionLockTimer = 0f; // Protects against rapid frame-flip locks
     private Rigidbody2D rb;
+    private Collider2D enemyCollider;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        enemyCollider = GetComponent<Collider2D>();
+
         if (rb != null)
         {
             rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
@@ -110,6 +113,16 @@ public class EnemyAI : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        // 0. Pass through other enemies without changing tags or layers
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            if (enemyCollider != null && collision.collider != null)
+            {
+                Physics2D.IgnoreCollision(enemyCollider, collision.collider, true);
+            }
+            return;
+        }
+
         if (isPickedUp) return;
 
         // 1. Verify player contact first to deal damage and separate

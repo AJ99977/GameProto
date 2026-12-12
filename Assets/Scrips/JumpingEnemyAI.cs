@@ -13,14 +13,12 @@ public class JumpingEnemyAI : MonoBehaviour
     public float jumpForce = 7f;
     public float minJumpInterval = 1.5f;
     public float maxJumpInterval = 3.5f;
-    public LayerMask groundLayer; // Assign your Floor layer in the Inspector
-    public float groundCheckDistance = 0.6f; // Adjust based on enemy collider height
     private float nextJumpTimer = 0f;
 
     [Header("Detection Settings")]
     public Transform player;
     public float targetDetectionRange = 3f; 
-    public LayerMask obstacleLayer; 
+    public LayerMask obstacleLayer; // Set to the exact same Obstacle Layer as EnemyAI
 
     [Header("Damage Settings")]
     public int contactDamage = 1;
@@ -43,7 +41,7 @@ public class JumpingEnemyAI : MonoBehaviour
         {
             rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
 
-            PhysicsMaterial2D frictionlessMat = new PhysicsMaterial2D("FrictionlessJumpingEnemyMat");
+            PhysicsMaterial2D frictionlessMat = new PhysicsMaterial2D("FrictionlessEnemyMat");
             frictionlessMat.friction = 0f;
             frictionlessMat.bounciness = 0f;
             rb.sharedMaterial = frictionlessMat;
@@ -70,10 +68,8 @@ public class JumpingEnemyAI : MonoBehaviour
             directionLockTimer -= Time.fixedDeltaTime;
         }
 
-        // Handle random jump countdown
         HandleRandomJump();
 
-        // Evaluate State Machine Logic using horizontal X distance
         float horizontalDistanceToPlayer = Mathf.Abs(transform.position.x - player.position.x);
 
         if (horizontalDistanceToPlayer <= targetDetectionRange)
@@ -108,7 +104,6 @@ public class JumpingEnemyAI : MonoBehaviour
             }
             else
             {
-                // Retry shortly once it lands
                 nextJumpTimer = 0.2f;
             }
         }
@@ -121,17 +116,39 @@ public class JumpingEnemyAI : MonoBehaviour
 
     bool IsGrounded()
     {
-        // Cast a short ray straight down from the bottom of the collider
+        if (Mathf.Abs(rb.velocity.y) > 0.1f) return false;
+
         Vector2 origin = enemyCollider != null 
-            ? new Vector2(enemyCollider.bounds.center.x, enemyCollider.bounds.min.y) 
+            ? new Vector2(enemyCollider.bounds.center.x, enemyCollider.bounds.min.y - 0.02f) 
             : (Vector2)transform.position;
 
-        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, 0.15f, groundLayer);
-        return hit.collider != null;
+        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, 0.15f);
+        return hit.collider != null && !hit.collider.isTrigger;
+    }
+
+    bool IsWallAhead()
+    {
+        if (enemyCollider == null) return false;
+
+        Vector2 dir = movingRight ? Vector2.right : Vector2.left;
+        Vector2 origin = new Vector2(
+            movingRight ? enemyCollider.bounds.max.x + 0.02f : enemyCollider.bounds.min.x - 0.02f,
+            enemyCollider.bounds.center.y
+        );
+
+        RaycastHit2D hit = Physics2D.Raycast(origin, dir, 0.1f, obstacleLayer);
+        return hit.collider != null && !hit.collider.isTrigger;
     }
 
     void ExecutePatrolMovement()
     {
+        if (directionLockTimer <= 0f && IsWallAhead())
+        {
+            movingRight = !movingRight;
+            FlipSprite();
+            directionLockTimer = 0.3f;
+        }
+
         float horizontalVelocity = movingRight ? patrolSpeed : -patrolSpeed;
         rb.velocity = new Vector2(horizontalVelocity, rb.velocity.y);
     }
@@ -159,6 +176,16 @@ public class JumpingEnemyAI : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        // 0. Pass through other enemies without changing tags or layers
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            if (enemyCollider != null && collision.collider != null)
+            {
+                Physics2D.IgnoreCollision(enemyCollider, collision.collider, true);
+            }
+            return;
+        }
+
         if (isPickedUp) return;
 
         if (collision.gameObject.CompareTag("Player"))
@@ -178,23 +205,12 @@ public class JumpingEnemyAI : MonoBehaviour
             return; 
         }
 
-        // Only reverse direction if hitting a side wall (ignore landing on top of the floor!)
+        // Exact same wall bounce as EnemyAI
         if (((1 << collision.gameObject.layer) & obstacleLayer) != 0)
         {
             if (collision.collider.isTrigger) return;
 
-            bool hitSideWall = false;
-            foreach (ContactPoint2D contact in collision.contacts)
-            {
-                // Side walls have a horizontal normal (x close to 1 or -1), whereas floors have normal.y > 0.7
-                if (Mathf.Abs(contact.normal.x) > 0.7f)
-                {
-                    hitSideWall = true;
-                    break;
-                }
-            }
-
-            if (hitSideWall && directionLockTimer <= 0f)
+            if (directionLockTimer <= 0f)
             {
                 movingRight = !movingRight;
                 FlipSprite();
@@ -221,6 +237,25 @@ public class JumpingEnemyAI : MonoBehaviour
             }
 
             BounceOffPlayer(collision.transform);
+            return;
+        }
+
+        // Failsafe: if pressed against a wall with near-zero horizontal speed, force a turn
+        if (((1 << collision.gameObject.layer) & obstacleLayer) != 0)
+        {
+            if (collision.collider.isTrigger) return;
+
+            if (directionLockTimer <= 0f && Mathf.Abs(rb.velocity.x) < 0.1f)
+            {
+                movingRight = !movingRight;
+                FlipSprite();
+
+                directionLockTimer = 0.3f;
+
+                float activeSpeed = (currentState == AIState.Chase) ? chaseSpeed : patrolSpeed;
+                float horizontalVelocity = movingRight ? activeSpeed : -activeSpeed;
+                rb.velocity = new Vector2(horizontalVelocity, rb.velocity.y);
+            }
         }
     }
 
