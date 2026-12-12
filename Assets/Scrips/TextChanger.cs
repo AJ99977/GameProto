@@ -70,6 +70,18 @@ public BlockPickup playerPickupScript;
                     statusText.text = "Grab the ability";
                 }
             }
+			if (currentScene == "Level5") 
+            {
+             
+                if (playerPickupScript.hasAbility4) 
+                {
+                    statusText.text = "Enemy freeze will lift the enemy above the players head and turn them into a brief platform";
+                } 
+                else 
+                {
+                    statusText.text = "some floors are discolored because the disappear after a little";
+                }
+            }
         }
     }
 	IEnumerator Level1Sequence() 

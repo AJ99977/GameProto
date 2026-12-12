@@ -15,7 +15,6 @@ public class BlockPickup : MonoBehaviour
     [Header("Ability 1: Pickup Settings")] 
     public Transform holdPosition; 
     public float interactionDistance = 2f; 
-    // REMOVED: global single heldBlock, blockRigidbody, and isHolding variables!
 
     [Header("Ability 2: Projectile Settings")] 
     public GameObject projectilePrefab; 
@@ -37,7 +36,6 @@ public class BlockPickup : MonoBehaviour
 
     void Update() 
     { 
-        // REMOVED !isHolding constraint: You can now cast your ray anytime!
         if (Input.GetKeyDown(KeyCode.E)) 
         { 
             TryPickupBlock(); 
@@ -162,7 +160,8 @@ public class BlockPickup : MonoBehaviour
         // 4. Safely return this specific object back to regular gravity
         if (targetObject != null && targetRb != null) 
         { 
-            targetRb.constraints = RigidbodyConstraints2D.None; 
+            // Keep rotation frozen for enemies, but unlock everything for blocks
+            targetRb.constraints = isEnemy ? RigidbodyConstraints2D.FreezeRotation : RigidbodyConstraints2D.None;
             targetRb.gravityScale = isEnemy ? 2f : 10f; 
 
             if (isEnemy && enemyScript != null) 

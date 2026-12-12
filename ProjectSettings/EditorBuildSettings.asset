@@ -33,6 +33,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Level5.unity
     guid: df5b0c17e65e61d4d949456cf02a7ebf
   - enabled: 1
+    path: Assets/Scenes/Level5.5.unity
+    guid: acd460dd9f821e842a2a5da0479ae2a3
+  - enabled: 1
     path: Assets/Scenes/SecretLevel.unity
     guid: e927468c084201d4b8c4796873f1470d
   m_configObjects: {}

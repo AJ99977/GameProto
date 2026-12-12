@@ -96,6 +96,7 @@ GameObject:
   - component: {fileID: 1037950733846498515}
   - component: {fileID: 2394464203490290016}
   - component: {fileID: -7153957514265693963}
+  - component: {fileID: -2733339564615367772}
   m_Layer: 8
   m_Name: Ability
   m_TagString: Untagged
@@ -219,3 +220,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   uniqueID: Ability
+--- !u!114 &-2733339564615367772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3169967559581085991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ce15a9a10edfa14094b317632413671, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

@@ -16,6 +16,7 @@ public class EnemyAI : MonoBehaviour
 
     [Header("Damage Settings")]
     public int contactDamage = 1;
+    public float headBounceForce = 6f; // Pushes enemy off if it lands on the player's head
 
     [Header("Current State")]
     [SerializeField] private AIState currentState = AIState.Patrol;
@@ -111,15 +112,18 @@ public class EnemyAI : MonoBehaviour
     {
         if (isPickedUp) return;
 
-        // 1. Verify player contact first to deal damage
+        // 1. Verify player contact first to deal damage and separate
         if (collision.gameObject.CompareTag("Player"))
         {
             Damage playerHealth = collision.gameObject.GetComponent<Damage>();
             if (playerHealth != null)
             {
-                playerHealth.TakeDamage(contactDamage);
+                playerHealth.TakeDamageFromEnemy(contactDamage, transform.position);
                 Debug.Log("Enemy damaged the player!");
             }
+
+            // Always knock the enemy off the player's head so it never rides on top
+            BounceOffPlayer(collision.transform);
             return; 
         }
 
@@ -134,20 +138,51 @@ public class EnemyAI : MonoBehaviour
         {
             if (collision.collider.isTrigger) return;
 
-            // FIX: Only allow a wall bounce if our protection cooldown timer has expired.
-            // This completely breaks infinite pixel-perfect freeze loops at 3.53!
             if (directionLockTimer <= 0f)
             {
                 movingRight = !movingRight;
                 FlipSprite();
                 
-                directionLockTimer = 0.3f; // Lock direction for 0.3 seconds to move away cleanly
+                directionLockTimer = 0.3f;
 
                 float activeSpeed = (currentState == AIState.Chase) ? chaseSpeed : patrolSpeed;
                 float horizontalVelocity = movingRight ? activeSpeed : -activeSpeed;
                 rb.velocity = new Vector2(horizontalVelocity, rb.velocity.y);
             }
         }
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (isPickedUp) return;
+
+        // Failsafe: if the enemy is still touching/resting on the player after invincibility ends
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            Damage playerHealth = collision.gameObject.GetComponent<Damage>();
+            if (playerHealth != null)
+            {
+                playerHealth.TakeDamageFromEnemy(contactDamage, transform.position);
+            }
+
+            BounceOffPlayer(collision.transform);
+        }
+    }
+
+    private void BounceOffPlayer(Transform playerTransform)
+    {
+        if (rb == null) return;
+
+        // Pick a clear horizontal direction away from the player's center (defaults to current facing if dead-center)
+        float diffX = transform.position.x - playerTransform.position.x;
+        float pushDir = Mathf.Abs(diffX) > 0.05f ? Mathf.Sign(diffX) : (movingRight ? 1f : -1f);
+
+        movingRight = pushDir > 0f;
+        FlipSprite();
+
+        // Lock direction briefly so Chase mode doesn't immediately steer back onto the player's head
+        directionLockTimer = 0.4f;
+        rb.velocity = new Vector2(pushDir * headBounceForce, headBounceForce * 0.6f);
     }
 
     void FlipSprite()

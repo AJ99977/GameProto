@@ -7,15 +7,23 @@ public class Damage : MonoBehaviour
 {
     public static int hearts = 3; 
 
+    [Header("Damage & Knockback Settings")]
+    [SerializeField] private float invincibilityDuration = 1.0f;
+    [SerializeField] private float defaultKnockbackForce = 10f;
+    [SerializeField] private string enemyLayerName = "Enemy"; // Matches your Enemy layer if used
+    private bool isInvincible = false;
+
     // This will now dynamically track the last safe floor stepped on
     private Vector3 startPosition;
     private Rigidbody2D rb;
     private LevelSave levelSave;
+    private SpriteRenderer spriteRenderer;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         levelSave = GetComponent<LevelSave>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
         // Start a delayed routine to capture initial position after LevelSpawnManager works
         StartCoroutine(CaptureSpawnPointRoutine());
@@ -58,6 +66,12 @@ public class Damage : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        // Ignore disappearing platforms so they are never saved as safe respawn points
+        if (collision.gameObject.GetComponentInParent<DisappearingPlatform>() != null)
+        {
+            return;
+        }
+
         // Only evaluate if the object is tagged as Floor
         if (collision.gameObject.CompareTag("Floor"))
         {
@@ -76,18 +90,89 @@ public class Damage : MonoBehaviour
         }
     }
 
-    // OVERLOAD: Allows external scripts (like EnemyAI) to pass a custom damage value
+    // Call this from EnemyAI / JumpingEnemyAI when an enemy hits the player
+    public void TakeDamageFromEnemy(int damageAmount, Vector2 enemyPosition, float knockbackForce = -1f)
+    {
+        if (isInvincible) return;
+
+        hearts -= damageAmount;
+        StartCoroutine(InvincibilityRoutine());
+
+        Health healthUI = Object.FindFirstObjectByType<Health>();
+        if (healthUI != null)
+        {
+            healthUI.UpdateHearts();
+        }
+
+        if (hearts <= 0)
+        {
+            ProcessDamageOutcome(); // Triggers death and scene reload
+        }
+        else if (rb != null)
+        {
+            float forceToUse = (knockbackForce > 0f) ? knockbackForce : defaultKnockbackForce;
+            float pushDirection = (transform.position.x < enemyPosition.x) ? -1f : 1f;
+
+            rb.velocity = Vector2.zero;
+            rb.AddForce(new Vector2(pushDirection * forceToUse, forceToUse * 0.5f), ForceMode2D.Impulse);
+        }
+    }
+
+    // OVERLOAD: Allows external scripts to pass a custom damage value (teleports to startPosition)
     public void TakeDamage(int damageAmount)
     {
+        if (isInvincible) return;
+
         hearts -= damageAmount;
+        StartCoroutine(InvincibilityRoutine());
         ProcessDamageOutcome();
     }
 
     // Original method signature so obstacles and older code references don't break
     public void TakeDamage()
     {
+        if (isInvincible) return;
+
         hearts--;
+        StartCoroutine(InvincibilityRoutine());
         ProcessDamageOutcome();
+    }
+
+    private IEnumerator InvincibilityRoutine()
+    {
+        isInvincible = true;
+
+        int playerLayer = gameObject.layer;
+        int enemyLayer = LayerMask.NameToLayer(enemyLayerName);
+        if (enemyLayer != -1)
+        {
+            Physics2D.IgnoreLayerCollision(playerLayer, enemyLayer, true);
+        }
+
+        // Flash sprite visibility so invincibility frames are clearly visible
+        float elapsed = 0f;
+        float flashInterval = 0.1f;
+        while (elapsed < invincibilityDuration)
+        {
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.enabled = !spriteRenderer.enabled;
+            }
+            yield return new WaitForSeconds(flashInterval);
+            elapsed += flashInterval;
+        }
+
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.enabled = true;
+        }
+
+        if (enemyLayer != -1)
+        {
+            Physics2D.IgnoreLayerCollision(playerLayer, enemyLayer, false);
+        }
+
+        isInvincible = false;
     }
 
     // Isolated health evaluation logic to keep code clean and maintainable
